@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supercharged Multi-Model AI Agent Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for beautiful icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Custom styling -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="bg-slate-950 text-slate-100 flex h-screen overflow-hidden font-sans">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="w-80 bg-slate-900 border-r border-slate-800 flex flex-col transition-all duration-300 z-30">
+        <!-- Brand Header -->
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <i class="fa-solid fa-robot text-white text-lg animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm tracking-wide bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">AI AGENT STUDIO</h1>
+                    <span class="text-[10px] text-indigo-400 font-semibold tracking-wider">v2.5 PRO</span>
+                </div>
+            </div>
+            <button id="toggle-sidebar" class="text-slate-400 hover:text-white p-1.5 hover:bg-slate-800 rounded-lg lg:hidden">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <!-- New Thread Button -->
+        <div class="p-4">
+            <button id="btn-new-chat" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-medium text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/10 transition-all hover:-translate-y-0.5 active:translate-y-0">
+                <i class="fa-solid fa-plus"></i>
+                <span>Naya Chat Shuru Karein</span>
+            </button>
+        </div>
+
+        <!-- History Title -->
+        <div class="px-4 py-2">
+            <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider">History</h3>
+        </div>
+
+        <!-- Threads List -->
+        <div id="threads-container" class="flex-1 overflow-y-auto px-2 space-y-1">
+            <!-- Dynamically populated -->
+            <div class="text-center py-8 text-slate-500 text-sm">
+                <i class="fa-solid fa-circle-notch animate-spin mb-2 text-indigo-500 text-lg"></i>
+                <p>Conversations loading...</p>
+            </div>
+        </div>
+
+        <!-- Author / Settings Footer -->
+        <div class="p-4 border-t border-slate-800 bg-slate-950/40">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center font-bold text-white text-sm shadow">
+                    AI
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs font-semibold text-white truncate">Apna Custom AI</p>
+                    <p class="text-[10px] text-emerald-400 flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full inline-block animate-ping"></span>
+                        Active Engine
+                    </p>
+                </div>
+                <button id="btn-show-env" class="text-slate-400 hover:text-white p-2 hover:bg-slate-800 rounded-lg" title="Environment Credentials">
+                    <i class="fa-solid fa-sliders"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CHAT INTERFACE -->
+    <main class="flex-1 flex flex-col min-w-0 relative">
+        <!-- Top Navigation Bar -->
+        <header class="h-16 border-b border-slate-800 bg-slate-950/80 backdrop-blur-md flex items-center justify-between px-6 z-20">
+            <div class="flex items-center gap-4">
+                <button id="btn-menu" class="text-slate-400 hover:text-white p-2 hover:bg-slate-800 rounded-lg lg:hidden">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+                <div class="flex flex-col">
+                    <h2 id="current-chat-title" class="font-semibold text-slate-100 text-sm truncate max-w-xs sm:max-w-md">Naya Chat</h2>
+                    <span id="current-chat-meta" class="text-xs text-slate-500">FastAPI, SQLite and Multi-Agent ReAct Engine</span>
+                </div>
+            </div>
+
+            <!-- Parameters Selection -->
+            <div class="flex items-center gap-3">
+                <!-- Model Selector -->
+                <div class="relative">
+                    <select id="select-model" class="appearance-none bg-slate-900 border border-slate-800 text-slate-200 text-xs rounded-xl px-4 py-2 pr-8 font-medium cursor-pointer focus:outline-none focus:border-indigo-500 transition-colors">
+                        <!-- Filled by JS -->
+                    </select>
+                    <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 pointer-events-none"></i>
+                </div>
+                <!-- Tools Indicators -->
+                <div class="flex items-center gap-1 bg-slate-900/50 border border-slate-800 rounded-xl px-3 py-1.5" title="Available Plugins Enabled">
+                    <span class="text-[10px] font-semibold text-slate-400 mr-1.5">TOOLS:</span>
+                    <span class="w-2 h-2 bg-indigo-500 rounded-full" title="Web Search Enabled"></span>
+                    <span class="w-2 h-2 bg-emerald-500 rounded-full" title="Math Calculator Enabled"></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- System Prompt & Instructions Panel (Collapsible) -->
+        <section id="system-config-panel" class="bg-slate-900/50 border-b border-slate-800/80 p-4 transition-all duration-300">
+            <div class="max-w-4xl mx-auto flex flex-col md:flex-row gap-4 items-start justify-between">
+                <div class="flex-1 w-full">
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-gear text-indigo-400"></i> SYSTEM PROMPT / AI INSTRUCTIONS
+                    </label>
+                    <textarea id="system-prompt" rows="1" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-indigo-500 transition-colors placeholder-slate-600" placeholder="E.g., You are a friendly computer science professor who explains coding problems elegantly.">You are a highly intelligent and capable AI assistant with web search and safe math tools.</textarea>
+                </div>
+                <div class="flex gap-2 self-end">
+                    <button id="btn-save-config" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-floppy-disk text-indigo-400"></i> Save
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAT AREA -->
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-6 max-w-4xl w-full mx-auto">
+            <!-- Welcome Splash Screen -->
+            <div id="welcome-container" class="py-12 flex flex-col items-center text-center max-w-2xl mx-auto space-y-6">
+                <div class="w-20 h-20 bg-indigo-600/10 rounded-3xl border border-indigo-500/20 flex items-center justify-center shadow-2xl">
+                    <i class="fa-solid fa-wand-magic-sparkles text-indigo-500 text-4xl animate-bounce"></i>
+                </div>
+                <div class="space-y-2">
+                    <h2 class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-indigo-400 bg-clip-text text-transparent">Naya Custom AI Studio</h2>
+                    <p class="text-slate-400 text-sm">Yeh aapka apna ultra-powerful personal AI Platform hai jo dual power tools (Web Search aur Safe Math calculation) ke saath streaming support karta hai.</p>
+                </div>
+
+                <!-- Feature Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full pt-4">
+                    <div class="p-4 bg-slate-900/40 border border-slate-800/60 rounded-2xl text-left space-y-1.5">
+                        <h4 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+                            <i class="fa-solid fa-globe text-indigo-400"></i> Live Web Search
+                        </h4>
+                        <p class="text-xs text-slate-400">Aapka AI internet search karke bilkul latest news aur coding help dhoondh sakta hai.</p>
+                    </div>
+                    <div class="p-4 bg-slate-900/40 border border-slate-800/60 rounded-2xl text-left space-y-1.5">
+                        <h4 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+                            <i class="fa-solid fa-calculator text-emerald-400"></i> Advanced Math Solver
+                        </h4>
+                        <p class="text-xs text-slate-400">Complex arithmetic calculations, trigonometry aur formulae ekdum secure and fast solve kijiye.</p>
+                    </div>
+                    <div class="p-4 bg-slate-900/40 border border-slate-800/60 rounded-2xl text-left space-y-1.5">
+                        <h4 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+                            <i class="fa-solid fa-bolt text-amber-400"></i> Supercharged Streaming
+                        </h4>
+                        <p class="text-xs text-slate-400">SSE (Server Sent Events) ka use karke replies realtime stream hoti hain bina kisi delays ke.</p>
+                    </div>
+                    <div class="p-4 bg-slate-900/40 border border-slate-800/60 rounded-2xl text-left space-y-1.5">
+                        <h4 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group text-purple-400"></i> Multi-Model Switcher
+                        </h4>
+                        <p class="text-xs text-slate-400">OpenAI, Anthropic Claude, Gemini, OpenRouter ya local Ollama models me se select karein.</p>
+                    </div>
+                </div>
+
+                <!-- Suggestions / Starters -->
+                <div class="w-full text-left pt-6 space-y-2.5">
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-widest text-center">Prompt Starters</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <button class="starter-prompt text-left p-3 bg-slate-900 border border-slate-800 rounded-xl hover:border-indigo-500/50 hover:bg-slate-800/30 transition-all truncate text-slate-300">
+                            "Who won the UEFA Champions League this season? Search and tell me"
+                        </button>
+                        <button class="starter-prompt text-left p-3 bg-slate-900 border border-slate-800 rounded-xl hover:border-indigo-500/50 hover:bg-slate-800/30 transition-all truncate text-slate-300">
+                            "Calculate: cos(pi/3) + sqrt(144) * log(10)"
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- INPUT DOCK -->
+        <footer class="border-t border-slate-800 bg-slate-950/80 backdrop-blur-md p-4 z-20">
+            <div class="max-w-4xl mx-auto space-y-3">
+                <!-- Attachments and Status Row -->
+                <div id="attachment-preview" class="hidden flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800 w-fit">
+                    <i class="fa-solid fa-file-invoice text-indigo-400 text-xs"></i>
+                    <span id="attachment-name" class="text-xs text-slate-300 truncate max-w-[200px]">document.txt</span>
+                    <button id="btn-clear-attachment" class="text-slate-500 hover:text-white text-[10px] ml-1.5">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Main Input Field -->
+                <form id="chat-form" class="relative bg-slate-900 border border-slate-800 focus-within:border-indigo-500 rounded-2xl flex items-end p-2 transition-all">
+                    <!-- Attachment button -->
+                    <button type="button" id="btn-attach" class="p-3 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors shrink-0" title="Attach file">
+                        <i class="fa-solid fa-paperclip text-lg"></i>
+                    </button>
+                    <input type="file" id="file-input" class="hidden" accept=".txt,.py,.js,.html,.css,.json,.csv,.md">
+
+                    <!-- Chat Textarea -->
+                    <textarea id="chat-input" rows="1" class="w-full bg-transparent border-0 resize-none text-sm text-slate-200 px-3 py-3 focus:ring-0 focus:outline-none placeholder-slate-500 max-h-48 overflow-y-auto" placeholder="Apna sawaal likhein ya command dein..."></textarea>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="btn-submit" class="p-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl shadow-lg shadow-indigo-600/10 transition-all shrink-0">
+                        <i class="fa-solid fa-arrow-up text-lg"></i>
+                    </button>
+                </form>
+
+                <!-- Small Info Footer -->
+                <div class="flex items-center justify-between text-[11px] text-slate-500 px-2">
+                    <p>Designed for absolute precision, security and modular tool orchestration.</p>
+                    <p class="hover:text-slate-400 cursor-pointer flex items-center gap-1">
+                        <i class="fa-solid fa-shield-halved"></i> Sandboxed Environment
+                    </p>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- SETTINGS / CONFIGURATION MODAL -->
+    <div id="env-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+                <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-indigo-400"></i> Keys & Local Config
+                </h3>
+                <button id="btn-close-modal" class="text-slate-400 hover:text-white p-1 hover:bg-slate-800 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <p class="text-xs text-slate-400">API credentials check setup. API keys directly `.env` me specify karen deployment time par, ya fir test local environment setup me check karein.</p>
+
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-slate-300">OpenAI API Key</label>
+                    <input type="password" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-xs focus:outline-none focus:border-indigo-500 text-slate-300" placeholder="sk-proj-..." disabled value="Loaded from Server .env config">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-slate-300">Anthropic API Key</label>
+                    <input type="password" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-xs focus:outline-none focus:border-indigo-500 text-slate-300" placeholder="sk-ant-..." disabled value="Loaded from Server .env config">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-slate-300">Ollama local URL</label>
+                    <input type="text" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-xs focus:outline-none focus:border-indigo-500 text-slate-300" placeholder="http://localhost:11434/v1" disabled value="Loaded from Server .env config">
+                </div>
+            </div>
+
+            <div class="p-6 bg-slate-950 border-t border-slate-800 flex justify-end">
+                <button id="btn-ok-modal" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition-colors">
+                    Close settings
+                </button>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
