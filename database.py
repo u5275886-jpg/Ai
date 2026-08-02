@@ -15,7 +15,7 @@ class Thread(Base):
     id = Column(String, primary_key=True, index=True)
     title = Column(String, default="New Conversation")
     system_prompt = Column(Text, default="You are a helpful, powerful AI Assistant.")
-    model = Column(String, default="openai/gpt-4o-mini")
+    model = Column(String, default="local/numpy-ai")
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 

@@ -9,7 +9,7 @@ from fastapi.responses import StreamingResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
-from database import init_db, get_db, Thread, Message
+from database import init_db, get_db, Thread, Message, SessionLocal
 from agent import AIAgent, SUPPORTED_MODELS
 
 # Ensure logging configuration
@@ -54,7 +54,7 @@ def list_threads(db: Session = Depends(get_db)):
 @app.post("/api/threads")
 def create_thread(
     title: str = "New Conversation",
-    model: str = "openai/gpt-4o-mini",
+    model: str = "local/numpy-ai",
     system_prompt: str = "You are a helpful, powerful AI Assistant.",
     db: Session = Depends(get_db)
 ):
@@ -171,7 +171,7 @@ async def chat_stream_endpoint(
         thread = Thread(
             id=thread_id,
             title=message[:30] + "...",
-            model=model or "openai/gpt-4o-mini",
+            model=model or "local/numpy-ai",
             system_prompt=system_prompt or "You are a helpful, powerful AI Assistant."
         )
         db.add(thread)

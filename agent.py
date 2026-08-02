@@ -10,6 +10,8 @@ logger = logging.getLogger(__name__)
 
 # List of supported models across different providers
 SUPPORTED_MODELS = [
+    # Local NumPy Engine
+    {"id": "local/numpy-ai", "name": "NumPy QLoRA + RAG (No API Key Required)", "provider": "local"},
     # OpenAI
     {"id": "openai/gpt-4o-mini", "name": "GPT-4o Mini (OpenAI)", "provider": "openai"},
     {"id": "openai/gpt-4o", "name": "GPT-4o (OpenAI)", "provider": "openai"},
@@ -62,9 +64,9 @@ class AIAgent:
     and multi-provider APIs (OpenAI, Anthropic, Gemini, OpenRouter, and local Ollama).
     """
 
-    def __init__(self, model_id: str = "openai/gpt-4o-mini", system_prompt: str = None):
+    def __init__(self, model_id: str = "local/numpy-ai", system_prompt: str = None):
         self.model_id = model_id
-        self.provider = model_id.split("/")[0] if "/" in model_id else "openai"
+        self.provider = model_id.split("/")[0] if "/" in model_id else "local"
         self.model_name = model_id.split("/")[1] if "/" in model_id else model_id
         self.system_prompt = system_prompt or "You are a highly intelligent and capable AI assistant with web search and safe math tools."
 
@@ -72,6 +74,18 @@ class AIAgent:
         """
         Main chat streaming handler with full support for recursive Tool-use loop.
         """
+        if self.model_id == "local/numpy-ai":
+            from local_ai import generate_response_stream
+            # Get latest user message
+            user_msg = ""
+            for msg in reversed(messages):
+                if msg.get("role") == "user":
+                    user_msg = msg.get("content", "")
+                    break
+            async for chunk in generate_response_stream(user_msg):
+                yield chunk
+            return
+
         credentials = get_api_credentials(self.provider)
 
         # Check if credential is missing (except local Ollama)
