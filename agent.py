@@ -12,6 +12,7 @@ logger = logging.getLogger(__name__)
 SUPPORTED_MODELS = [
     # Local NumPy Engine
     {"id": "local/numpy-ai", "name": "NumPy QLoRA + RAG (No API Key Required)", "provider": "local"},
+    {"id": "local/priya-ai", "name": "Priya AI (Offline Hinglish Girlfriend & Programmer)", "provider": "local"},
     # OpenAI
     {"id": "openai/gpt-4o-mini", "name": "GPT-4o Mini (OpenAI)", "provider": "openai"},
     {"id": "openai/gpt-4o", "name": "GPT-4o (OpenAI)", "provider": "openai"},
@@ -83,6 +84,18 @@ class AIAgent:
                     user_msg = msg.get("content", "")
                     break
             async for chunk in generate_response_stream(user_msg):
+                yield chunk
+            return
+
+        if self.model_id == "local/priya-ai":
+            from local_ai import generate_priya_response_stream
+            # Get latest user message
+            user_msg = ""
+            for msg in reversed(messages):
+                if msg.get("role") == "user":
+                    user_msg = msg.get("content", "")
+                    break
+            async for chunk in generate_priya_response_stream(user_msg):
                 yield chunk
             return
 

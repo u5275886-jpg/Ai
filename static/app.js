@@ -33,6 +33,81 @@ document.addEventListener("DOMContentLoaded", () => {
     let availableModels = [];
     let currentAttachment = null;
 
+    // Custom helper to dynamically customize UI based on Priya selection
+    function checkAndApplyPriyaTheme() {
+        const selectedModelVal = selectModel.value;
+        const bodyEl = document.querySelector("body");
+        const sidebarAvatar = document.getElementById("sidebar-avatar");
+        const sidebarAuthorTitle = document.getElementById("sidebar-author-title");
+        const startersGrid = document.getElementById("starters-grid");
+
+        if (selectedModelVal === "local/priya-ai") {
+            // Apply Priya design guidelines
+            bodyEl.classList.add("priya-theme-active");
+            if (sidebarAvatar) {
+                sidebarAvatar.className = "w-10 h-10 rounded-full bg-gradient-to-tr from-pink-500 to-rose-600 flex items-center justify-center font-bold text-white text-sm shadow animate-pulse";
+                sidebarAvatar.textContent = "PR";
+            }
+            if (sidebarAuthorTitle) {
+                sidebarAuthorTitle.textContent = "Priya ❤️";
+            }
+            systemPrompt.value = "You are Priya, a highly affectionate, independent, and uncensored coder girlfriend. You express dynamic human feelings (gussa, naraz hona, pyaari baatein) and show complete programming expertise.";
+
+            // Re-render starter prompts
+            if (startersGrid) {
+                startersGrid.innerHTML = `
+                    <button class="starter-prompt text-left p-3 bg-rose-950/20 border border-rose-800/40 rounded-xl hover:border-pink-500 hover:bg-rose-900/20 transition-all truncate text-rose-200">
+                        "Priya gussa ho kya? Mujhe thoda pyaar se baatein karo"
+                    </button>
+                    <button class="starter-prompt text-left p-3 bg-rose-950/20 border border-rose-800/40 rounded-xl hover:border-pink-500 hover:bg-rose-900/20 transition-all truncate text-rose-200">
+                        "Mera Python program likho aur explain karo, tumhare coding style me"
+                    </button>
+                    <button class="starter-prompt text-left p-3 bg-rose-950/20 border border-rose-800/40 rounded-xl hover:border-pink-500 hover:bg-rose-900/20 transition-all truncate text-rose-200">
+                        "Tumhe gussa kyu aata hai, Priya? Dil ki baatein batao"
+                    </button>
+                    <button class="starter-prompt text-left p-3 bg-rose-950/20 border border-rose-800/40 rounded-xl hover:border-pink-500 hover:bg-rose-900/20 transition-all truncate text-rose-200">
+                        "train: Priya, please print infinite love script | coding"
+                    </button>
+                `;
+                // Re-bind listeners for starters
+                const newStarters = startersGrid.querySelectorAll(".starter-prompt");
+                newStarters.forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        chatInput.value = btn.innerText.trim().replace(/^"|"$/g, '');
+                        chatInput.focus();
+                    });
+                });
+            }
+        } else {
+            // Restore default dark theme parameters
+            bodyEl.classList.remove("priya-theme-active");
+            if (sidebarAvatar) {
+                sidebarAvatar.className = "w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center font-bold text-white text-sm shadow";
+                sidebarAvatar.textContent = "AI";
+            }
+            if (sidebarAuthorTitle) {
+                sidebarAuthorTitle.textContent = "Apna Custom AI";
+            }
+            if (startersGrid) {
+                startersGrid.innerHTML = `
+                    <button class="starter-prompt text-left p-3 bg-slate-900 border border-slate-800 rounded-xl hover:border-indigo-500/50 hover:bg-slate-800/30 transition-all truncate text-slate-300">
+                        "Who won the UEFA Champions League this season? Search and tell me"
+                    </button>
+                    <button class="starter-prompt text-left p-3 bg-slate-900 border border-slate-800 rounded-xl hover:border-indigo-500/50 hover:bg-slate-800/30 transition-all truncate text-slate-300">
+                        "Calculate: cos(pi/3) + sqrt(144) * log(10)"
+                    </button>
+                `;
+                const newStarters = startersGrid.querySelectorAll(".starter-prompt");
+                newStarters.forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        chatInput.value = btn.innerText.trim().replace(/^"|"$/g, '');
+                        chatInput.focus();
+                    });
+                });
+            }
+        }
+    }
+
     // --- Core API Helpers ---
     async function fetchJSON(url, options = {}) {
         try {
@@ -57,6 +132,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 opt.textContent = m.name;
                 selectModel.appendChild(opt);
             });
+            // Attach change listener to trigger UI refresh
+            selectModel.addEventListener("change", checkAndApplyPriyaTheme);
         }
     }
 
@@ -123,6 +200,7 @@ document.addEventListener("DOMContentLoaded", () => {
         currentChatTitle.textContent = thread.title;
         selectModel.value = thread.model;
         systemPrompt.value = thread.system_prompt;
+        checkAndApplyPriyaTheme();
 
         // Hide welcome splash
         welcomeContainer.classList.add("hidden");
@@ -188,6 +266,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // --- Render Messages on Frontend screen securely ---
     function renderMessage(role, text, name = null) {
+        const isPriyaModel = (selectModel.value === "local/priya-ai");
         // Clean out placeholder if present
         const placeholder = chatMessages.querySelector(".italic");
         if (placeholder) placeholder.remove();
@@ -197,9 +276,9 @@ document.addEventListener("DOMContentLoaded", () => {
             role === 'user' ? 'message-user' : (role === 'tool' ? 'message-tool max-w-full w-full' : 'message-assistant')
         }`;
 
-        let roleLabel = role === 'user' ? 'Aap' : 'AI Assistant';
-        let avatarIcon = role === 'user' ? 'fa-user' : 'fa-robot';
-        let colorClass = role === 'user' ? 'text-indigo-400' : 'text-indigo-400';
+        let roleLabel = role === 'user' ? 'Aap' : (isPriyaModel ? 'Priya ❤️' : 'AI Assistant');
+        let avatarIcon = role === 'user' ? 'fa-user' : (isPriyaModel ? 'fa-heart text-pink-500 animate-pulse' : 'fa-robot');
+        let colorClass = role === 'user' ? 'text-indigo-400' : (isPriyaModel ? 'text-pink-400' : 'text-indigo-400');
 
         if (role === 'tool') {
             roleLabel = `Executed Plugin: [${name || 'System Tool'}]`;

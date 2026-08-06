@@ -84,3 +84,42 @@ async def test_train_command_response_stream():
     full_response = "".join(chunks)
     assert "data: " in full_response
     assert "Success" in full_response or "updated" in full_response
+
+
+@pytest.mark.asyncio
+async def test_priya_response_stream():
+    from local_ai import generate_priya_response_stream
+    query = "Priya mujhe aapse pyaar hai"
+    chunks = []
+    async for chunk in generate_priya_response_stream(query):
+        chunks.append(chunk)
+
+    assert len(chunks) > 0
+    full_response = "".join(chunks)
+    assert "data: " in full_response
+    # Should find references of RAG prediction/mapping or loving sentiment
+    assert "priya" in full_response.lower()
+
+
+@pytest.mark.asyncio
+async def test_priya_gussa_and_coding_stream():
+    from local_ai import generate_priya_response_stream
+    query = "Priya, write a python program or code"
+    chunks = []
+    async for chunk in generate_priya_response_stream(query):
+        chunks.append(chunk)
+
+    full_response = "".join(chunks)
+    assert "def calculate_priya_love" in full_response or "python" in full_response.lower()
+
+
+@pytest.mark.asyncio
+async def test_priya_fine_tuning():
+    from local_ai import generate_priya_response_stream
+    query = "train: print love forever | pyaar"
+    chunks = []
+    async for chunk in generate_priya_response_stream(query):
+        chunks.append(chunk)
+
+    full_response = "".join(chunks)
+    assert "Seekh liya" in full_response or "weights" in full_response

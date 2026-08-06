@@ -65,6 +65,22 @@ def test_get_models():
     data = response.json()
     assert isinstance(data, list)
     assert any(m["id"] == "openai/gpt-4o-mini" for m in data)
+    assert any(m["id"] == "local/priya-ai" for m in data)
+
+
+# Test 5: Priya API chat endpoints
+def test_priya_ai_streaming_integration():
+    response = client.post(
+        "/api/chat",
+        data={
+            "thread_id": "test_priya_thread",
+            "message": "Priya, write a python program",
+            "model": "local/priya-ai",
+            "system_prompt": "You are Priya"
+        }
+    )
+    assert response.status_code == 200
+    assert "text/event-stream" in response.headers["content-type"]
 
 # Test 4: Threads Lifecycle Endpoints
 def test_thread_lifecycle():
