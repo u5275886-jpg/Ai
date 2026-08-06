@@ -61,6 +61,55 @@ code, pre {
     border-left: 4px solid #4f46e5; /* Indigo accent indicator */
 }
 
+/* Priya Theme active classes */
+body.priya-theme-active {
+    background: radial-gradient(circle at top, #1c0a1a 0%, #030712 100%) !important;
+}
+
+body.priya-theme-active .message-assistant {
+    background-color: #3b0712 !important; /* Rose-950 */
+    border: 1px solid #9f1239 !important; /* Rose-800 */
+    border-radius: 20px 20px 20px 4px;
+}
+
+body.priya-theme-active #sidebar {
+    background-color: #170512 !important;
+    border-right-color: #4c0519 !important;
+}
+
+body.priya-theme-active .bg-indigo-600 {
+    background-color: #e11d48 !important; /* Rose-600 */
+}
+
+body.priya-theme-active .hover\:bg-indigo-500:hover {
+    background-color: #f43f5e !important; /* Rose-500 */
+}
+
+body.priya-theme-active .bg-indigo-600\/10 {
+    background-color: #f43f5e15 !important;
+}
+
+body.priya-theme-active .border-indigo-500\/20 {
+    border-color: #f43f5e30 !important;
+}
+
+body.priya-theme-active .text-indigo-500 {
+    color: #f43f5e !important;
+}
+
+body.priya-theme-active .text-indigo-400 {
+    color: #fb7185 !important; /* Rose-400 */
+}
+
+body.priya-theme-active .bg-indigo-600\/15 {
+    background-color: #f43f5e25 !important;
+    border-color: #f43f5e40 !important;
+}
+
+body.priya-theme-active .streaming-active::after {
+    color: #f43f5e !important;
+}
+
 /* Animations */
 .animate-slide-up {
     animation: slideUp 0.3s ease-out forwards;
